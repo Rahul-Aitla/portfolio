@@ -1,5 +1,6 @@
 ---
 title: "Agency - Design Request Triage Bot"
+order: 6
 description: "An automated email-based system that triages design requests for creative agencies. Reads client emails, extracts requirements using AI, and routes them to the right team member."
 image: "/projects/agency.avif"
 technologies:

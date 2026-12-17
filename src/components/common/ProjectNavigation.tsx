@@ -2,16 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from 'next/link';
-import { ProjectCardData } from "@/config/projects/ProjectCardData";
+import { getProjectNavItems } from '@/lib/projects';
 
-export function ProjectNavigation({ slug }: { slug?: string }) {
-  // Map projects to extract their slugs from details link, sorted by id descending (newest first)
-  const allProjects = [...ProjectCardData]
-    .sort((a, b) => b.id - a.id)
-    .map((p) => ({
-      slug: p.projectDetailsPageSlug?.split('/').pop() || p.links.details.split("/").pop() || "",
-      title: p.title,
-    }));
+export async function ProjectNavigation({ slug }: { slug?: string }) {
+  // Newest-first ordering, matching the project list pages
+  const allProjects = await getProjectNavItems();
 
   const currentIndex = allProjects.findIndex((p) => p.slug === slug);
   const previous = currentIndex > 0 ? allProjects[currentIndex - 1] : null;

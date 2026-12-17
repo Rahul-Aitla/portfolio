@@ -1,5 +1,6 @@
 ---
 title: "AI Receptionist - Voice AI for Healthcare"
+order: 12
 description: "An AI-powered voice receptionist for Dr. VJ's Cardiology Clinic. Patients call in and speak with Laura, a virtual medical assistant that handles appointments and inquiries through natural voice conversation."
 image: "/projects/ai-receptionist.avif"
 technologies:

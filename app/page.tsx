@@ -8,9 +8,18 @@ import CTA from '@/components/landing/CTA';
 import Setup from '@/components/landing/Setup';
 import Patatap from '@/components/landing/Patatap';
 import { getMarkdownSlugs, getMarkdownContent } from '@/lib/markdown';
+import { getProjectCardItems } from '@/lib/projects';
 import { fetchRepoStars, fetchGitHubContributions } from '@/api/github';
 import TopBanner from '@/components/ui/top-banner';
 import { formatDate } from '@/lib/utils';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { graph, personStub, profilePageNode } from '@/lib/seo/schema';
+import { abs } from '@/lib/seo/url';
+import { site } from '@/config/site';
+
+// Regenerate this page at most once per hour so GitHub stats stay fresh
+// without giving up static delivery. (ISR)
+export const revalidate = 3600;
 
 const sectionIds = {
   experience: 'experience',
@@ -46,53 +55,22 @@ export default async function Home() {
   );
   blogs.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-  // 3. Load Projects dynamically on the server
-  const { ProjectCardData } = await import('@/config/projects/ProjectCardData');
-  const projectSlugs = await getMarkdownSlugs('projects');
-  const projects = await Promise.all(
-    projectSlugs.map(async (slug) => {
-      const content = await getMarkdownContent('projects', slug);
-      const staticData = ProjectCardData.find(
-        (p) => p.projectDetailsPageSlug?.endsWith(slug) || p.links?.details?.endsWith(slug)
-      );
-
-      return {
-        id: slug,
-        title: staticData?.title || content?.meta.title || slug,
-        subheading: staticData?.subheading || null,
-        description: content?.meta.description || '',
-        img: {
-          src: content?.meta.image || '',
-          alt: content?.meta.title || slug,
-        },
-        links: {
-          website: content?.meta.live || '',
-          github: content?.meta.github || '',
-          details: `/projects/${slug}`,
-        },
-        technologies: (content?.meta.technologies || []).map((name: string) => ({ name })),
-        isWorking: content?.meta.status?.toLowerCase() === 'completed',
-        isBuilding:
-          content?.meta.status?.toLowerCase() === 'in-progress' ||
-          content?.meta.status?.toLowerCase() === 'building',
-        details: true,
-      };
-    })
-  );
-
-  // Sort projects ascendingly by their ID in ProjectCardData so that reverse() in ProjectCard renders newest first
-  projects.sort((a, b) => {
-    const aData = ProjectCardData.find(
-      (p) => p.projectDetailsPageSlug?.endsWith(a.id) || p.links?.details?.endsWith(a.id)
-    );
-    const bData = ProjectCardData.find(
-      (p) => p.projectDetailsPageSlug?.endsWith(b.id) || p.links?.details?.endsWith(b.id)
-    );
-    return (aData?.id ?? 0) - (bData?.id ?? 0);
-  });
+  // 3. Load Projects from the markdown-driven data layer (ascending order;
+  // ProjectCard reverses so newest render first)
+  const projects = await getProjectCardItems();
 
   return (
     <main className="min-h-screen">
+      <JsonLd
+        graph={graph(
+          personStub(),
+          profilePageNode({
+            url: abs('/'),
+            name: `${site.name} | ${site.jobTitle}`,
+            description: site.description,
+          }),
+        )}
+      />
       <TopBanner />
 
       <Hero stars={stars} />

@@ -5,11 +5,15 @@ image: '/blogimage/voice.avif'
 tags: ['Deepgram', 'Groq', 'Voice AI', 'LLM', 'Speech-to-Text', 'Next.js']
 date: '2026-07-15'
 isPublished: true
+
 ---
 
 # Building a Voice AI Pronunciation Analyzer with Deepgram and Groq
 
 **Livo** is an AI-powered pronunciation analysis tool I built that lets users upload an English speech recording and receive detailed feedback on pronunciation accuracy, confidence levels, and actionable suggestions for improvement. This post walks through the architecture, the key integration points, and the lessons learned from shipping a production voice AI product.
+
+
+> **TL;DR:** I built **Livo**, a pronunciation analyzer that scores spoken English in 3-8 seconds. It pairs Deepgram Nova-2's per-word confidence scores with Groq Llama 3.3-70b's contextual evaluation — a hybrid architecture where a specialized speech model handles transcription and a fast LLM handles judgement. The project is live at [livo-amber.vercel.app](https://livo-amber.vercel.app) and open source on [GitHub](https://github.com/Rahul-Aitla/livo).
 
 ---
 
@@ -149,3 +153,31 @@ The pipeline takes 3-8 seconds. I used a progress indicator that shows each stag
 ## Try It Yourself
 
 The project is live at [livo-amber.vercel.app](https://livo-amber.vercel.app). The full source code is on GitHub at [Rahul-Aitla/livo](https://github.com/Rahul-Aitla/livo). Upload a recording and see your pronunciation score in seconds.
+
+---
+
+## Frequently asked questions
+
+## How accurate is Deepgram for pronunciation analysis?
+
+Deepgram Nova-2 provides production-grade speech-to-text with per-word confidence scores, and those confidence scores turn out to be surprisingly accurate indicators of pronunciation quality. Words spoken clearly get high confidence; mispronounced words get low confidence. A general LLM (Groq Llama 3.3-70b) then evaluates the transcription in context, so the system catches errors that raw confidence scores alone would miss.
+
+## Why use Groq instead of another LLM provider for voice applications?
+
+Latency. Voice applications feel broken when responses take seconds, and Groq's LPU inference returns structured analysis in under 500ms — fast enough for interactive use. The pipeline in this post combines Groq with a strict JSON-schema prompt and a retry mechanism with regex parse recovery, because LLMs occasionally deviate from the requested output format.
+
+## Why combine a speech model and an LLM instead of using one model?
+
+A hybrid AI architecture — a specialized speech-to-text model plus a general-purpose LLM — beats either approach alone for domain-specific tasks. Deepgram is purpose-built for accurate transcription with word-level confidence; the LLM is better at contextual judgement, scoring rubrics and generating human-readable feedback. Each model does what it is best at.
+
+## How long does the pronunciation analysis pipeline take?
+
+End to end, between 3 and 8 seconds depending on audio length: upload, transcription, LLM analysis and rendering. Because that is long enough for users to notice, the UI shows a staged progress indicator (Uploading, Transcribing, Analyzing, Results) so the wait feels transparent rather than frozen.
+
+
+---
+
+## Sources
+
+- [Deepgram pre-recorded audio transcription docs](https://developers.deepgram.com/docs/pre-recorded-audio)
+- [Groq API quickstart](https://console.groq.com/docs/quickstart)

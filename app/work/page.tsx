@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
+import { PageSchema } from "@/components/seo/PageSchema";
 import Container from "@/components/layouts/Container";
 import { Separator } from "@/components/ui/separator";
 import ExperienceContent from "@/components/experience/ExperienceContent";
 
 export const metadata: Metadata = {
   title: "Work Experience - Professional Journey",
-  description: "A detailed overview of my professional journey, work experience, and contributions to real-world projects using React and modern frontend technologies.",
+  description: "Professional experience of Rahul Aitla — backend & AI engineering at Assista, web development at Macksofy Technologies and UI/UX at Tokihub.",
   alternates: {
-    canonical: "/work",
+    canonical: '/work',
+    languages: { en: '/work', 'x-default': '/work' },
   },
   openGraph: {
     title: "Work Experience - Professional Journey",
-    description: "A detailed overview of my professional journey, work experience, and contributions to real-world projects using React and modern frontend technologies.",
+    description: "Professional experience of Rahul Aitla — backend & AI engineering at Assista, web development at Macksofy Technologies and UI/UX at Tokihub.",
     url: "/work",
   },
 };
@@ -19,6 +21,7 @@ export const metadata: Metadata = {
 export default function WorkPage() {
   return (
     <Container className="py-16">
+      <PageSchema path="/work" name="Work Experience" description="A detailed overview of Rahul Aitla's professional journey — AI engineering, full stack development and real-world production systems." />
       <div className="space-y-8">
         <div className="space-y-4 text-center">
           <h1 className="text-4xl font-bold tracking-tight lg:text-5xl">

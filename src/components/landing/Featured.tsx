@@ -12,7 +12,7 @@ const GitHubCalendar = dynamic(
   { ssr: false }
 );
 
-const Featured = ({ contributions = 0 }: { contributions?: number }) => {
+const Featured = ({ contributions = null }: { contributions?: number | null }) => {
   const { theme } = useTheme();
   const currentTheme = theme;
 
@@ -23,9 +23,11 @@ const Featured = ({ contributions = 0 }: { contributions?: number }) => {
       <Container className="py-4">
         <div className="space-y-6 px-4 py-1">
           <div className="flex w-full justify-between">
-            <p className="text-primary mt-1 text-sm font-medium">
-              Total: <span className="font-bold">{contributions} </span> contributions
-            </p>
+            {contributions != null && (
+              <p className="text-primary mt-1 text-sm font-medium">
+                Total: <span className="font-bold">{contributions} </span> contributions
+              </p>
+            )}
           </div>
           <div className="inset-shadow bg-background/50 github-card-shadow relative flex items-center justify-center rounded-lg border border-black/10 p-2 px-5 py-2 backdrop-blur-sm sm:p-4 md:p-6 dark:border-white/10">
             <GitHubCalendar

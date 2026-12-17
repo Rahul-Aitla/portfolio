@@ -20,9 +20,9 @@ interface RepoResponse {
   stargazers_count?: number;
 }
 
-export const fetchGitHubContributions = async (): Promise<number> => {
+export const fetchGitHubContributions = async (): Promise<number | null> => {
   if (!GITHUB_TOKEN) {
-    return 0;
+    return null;
   }
 
   try {
@@ -50,16 +50,16 @@ export const fetchGitHubContributions = async (): Promise<number> => {
     const data: GitHubResponse = await response.json();
 
     if (data.errors) {
-      return 0;
+      return null;
     }
 
-    return data.data?.user?.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
+    return data.data?.user?.contributionsCollection?.contributionCalendar?.totalContributions ?? null;
   } catch {
-    return 0;
+    return null;
   }
 };
 
-export const fetchRepoStars = async (): Promise<number> => {
+export const fetchRepoStars = async (): Promise<number | null> => {
   try {
     const headers: Record<string, string> = {
       Accept: 'application/vnd.github.v3+json',
@@ -74,12 +74,12 @@ export const fetchRepoStars = async (): Promise<number> => {
     });
 
     if (!response.ok) {
-      return 0;
+      return null;
     }
 
     const data: RepoResponse = await response.json();
-    return data.stargazers_count ?? 0;
+    return data.stargazers_count ?? null;
   } catch {
-    return 0;
+    return null;
   }
 };

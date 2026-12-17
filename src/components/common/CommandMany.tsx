@@ -28,17 +28,24 @@ import {
   Bookmark,
 } from "lucide-react";
 import { useTheme } from "@/components/landing/theme-provider";
-import { ProjectCardData } from "@/config/projects/ProjectCardData";
-import { BlogCardData } from "@/config/blog/BlogCardData";
+
+interface NavItem {
+  slug: string;
+  title: string;
+}
 
 export function CommandMany({
   open: externalOpen,
   onOpenChange: externalOnOpenChange,
   hideButton = false,
+  projects = [],
+  blogs = [],
 }: {
   open?: boolean;
   onOpenChange?: React.Dispatch<React.SetStateAction<boolean>>;
   hideButton?: boolean;
+  projects?: NavItem[];
+  blogs?: NavItem[];
 } = {}) {
   const [internalOpen, setInternalOpen] = React.useState(false);
   const open = externalOpen !== undefined ? externalOpen : internalOpen;
@@ -179,11 +186,11 @@ export function CommandMany({
 
             <CommandSeparator />
             <CommandGroup heading="Projects">
-              {ProjectCardData.map((project) => (
+              {projects.map((project) => (
                 <CommandItem
-                  key={project.id}
+                  key={project.slug}
                   onSelect={() => {
-                    router.push(project.links.details);
+                    router.push(`/projects/${project.slug}`);
                     setOpen(false);
                   }}
                 >
@@ -195,7 +202,7 @@ export function CommandMany({
 
             <CommandSeparator />
             <CommandGroup heading="Blog">
-              {BlogCardData.map((blog) => (
+              {blogs.map((blog) => (
                 <CommandItem
                   key={blog.slug}
                   onSelect={() => {

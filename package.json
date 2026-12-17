@@ -7,6 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "start": "next start"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "lucide-react": "^0.562.0",
     "motion": "^12.23.26",
     "next": "^16.2.6",
+    "node-appwrite": "^26.2.0",
     "radix-ui": "^1.4.3",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
@@ -50,7 +52,6 @@
     "eslint": "^9.39.1",
     "globals": "^16.5.0",
     "knip": "^6.17.1",
-    "node-appwrite": "^26.1.0",
     "postcss": "^8.5.15",
     "prettier": "^3.7.4",
     "prettier-plugin-tailwindcss": "^0.7.2",

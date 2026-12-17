@@ -1,5 +1,6 @@
 ---
 title: "Remote Browser Control - Real-Time Browser Platform"
+order: 11
 description: "A real-time browser platform that streams and controls containerized headless Chromium instances using WebRTC, Docker, and Playwright."
 image: "/projects/remote-browser.avif"
 technologies:

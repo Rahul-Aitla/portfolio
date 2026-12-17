@@ -1,5 +1,6 @@
 ---
 title: "TOTEM - Voice-to-Structured AI Prompt Pipeline"
+order: 7
 description: "Converts raw voice input into structured, optimized AI prompts using speech-to-text, intent extraction, memory retrieval, and prompt compression."
 image: "/projects/totem.avif"
 technologies:

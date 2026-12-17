@@ -7,11 +7,18 @@ import Layout from '@/components/common/Layout';
 import { Quote } from '@/components/common/Quote';
 import Footer from '@/components/common/Footer';
 import PageTracker from '@/components/common/PageTracker';
+import { getProjectNavItems } from '@/lib/projects';
+import { getBlogNavItems } from '@/lib/blogs';
 import { Analytics } from '@vercel/analytics/react';
+import { site } from '@/config/site';
+import { SITE_URL } from '@/lib/seo/url';
+import { isIndexable } from '@/lib/indexing';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { graph, websiteNode, personNode } from '@/lib/seo/schema';
 
 
 const geistSans = Geist({
-  variable: '--font-sans',
+  variable: '--font-geist',
   subsets: ['latin'],
 });
 
@@ -21,73 +28,72 @@ const pixelifySans = Pixelify_Sans({
   display: 'swap',
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rahul-aitla.vercel.app';
+const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Rahul Aitla | Portfolio',
+    default: 'Rahul Aitla | Full Stack & AI Engineer',
     template: '%s | Rahul Aitla',
   },
-  description: 'Full Stack Developer portfolio showcasing projects, blog posts, and work experience.',
+  description: site.description,
   keywords: [
     'Rahul Aitla',
-    'Developer Portfolio',
     'Full Stack Developer',
+    'AI Engineer',
+    'Voice AI Developer',
     'React Developer',
     'Next.js Developer',
     'Python',
     'JavaScript',
     'TypeScript',
+    'Mumbai Developer',
   ],
-  authors: [{ name: 'Rahul Aitla', url: 'https://github.com/Rahul-Aitla' }],
-  creator: 'Rahul Aitla',
+  authors: [{ name: site.name, url: site.profiles.github }],
+  creator: site.name,
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: siteUrl,
-    title: 'Rahul Aitla | Portfolio',
-    description: 'Full Stack Developer portfolio showcasing projects, blog posts, and work experience.',
-    siteName: 'Rahul Aitla Portfolio',
-    images: [
-      {
-        url: '/og-image.webp',
-        width: 1200,
-        height: 630,
-        alt: 'Rahul Aitla | Portfolio',
-      },
-    ],
+    title: 'Rahul Aitla | Full Stack & AI Engineer',
+    description: site.description,
+    siteName: 'Rahul Aitla',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Rahul Aitla | Portfolio',
-    description: 'Full Stack Developer portfolio showcasing projects, blog posts, and work experience.',
-    images: ['/og-image.webp'],
-    creator: '@RahulA14530317',
+    title: 'Rahul Aitla | Full Stack & AI Engineer',
+    description: site.description,
+    creator: site.xHandle,
   },
 
   manifest: '/site.webmanifest',
   alternates: {
     canonical: '/',
+    languages: { en: '/', 'x-default': '/' },
+    types: { 'application/rss+xml': '/feed.xml' },
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  robots: isIndexable
+    ? {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          'max-video-preview': -1,
+          'max-image-preview': 'large',
+          'max-snippet': -1,
+        },
+      }
+    : { index: false, follow: false },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [projects, blogs] = await Promise.all([getProjectNavItems(), getBlogNavItems()]);
+
   return (
     <html lang="en" className="theme-custom" suppressHydrationWarning>
       <head>
@@ -116,12 +122,13 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${pixelifySans.variable} min-h-screen font-sans antialiased`}
       >
+        <JsonLd graph={graph(websiteNode(), personNode())} />
         <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
           <PageTracker />
           <Analytics />
           <div className="min-h-screen">
             <Container>
-              <Layout>
+              <Layout projects={projects} blogs={blogs}>
                 {children}
                 <Quote />
                 <Footer />

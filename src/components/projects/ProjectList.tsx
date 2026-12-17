@@ -9,25 +9,9 @@ import { Badge } from '@/components/ui/badge';
 import SectionHeading from '../common/SectionHeading';
 import RepeatSeparator from '../ui/repeat-separator';
 
-interface ProjectItem {
-  id: string;
-  title: string;
-  description: string;
-  img: {
-    src: string;
-    alt: string;
-  };
-  links: {
-    website: string;
-    github: string;
-    details: string;
-  };
-  technologies: Array<{ name: string }>;
-  isWorking: boolean;
-  isBuilding: boolean;
-  isBulding?: boolean; // Support historical typo safely
-  details: boolean;
-}
+import type { ProjectCardItem } from '@/lib/projects';
+
+type ProjectItem = ProjectCardItem;
 
 const Projects = ({ projects = [] }: { projects?: ProjectItem[] }) => {
   const [searchQuery, setSearchQuery] = useState('');

@@ -1,5 +1,6 @@
 ---
 title: "Pipeline - Transaction Processing API"
+order: 8
 description: "A backend API for processing dirty CSV financial transactions with LLM-powered classification, anomaly detection, and async job processing."
 image: "/projects/pipeline.avif"
 technologies:

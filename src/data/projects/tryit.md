@@ -1,7 +1,7 @@
 ---
 title: "Tryit - Outfit Image Generation Platform"
+order: 10
 description: "A full-stack AI platform for photorealistic outfit image generation with async job processing, cloud storage, and interactive comparison galleries."
-image: "/projects/project3.avif"
 technologies:
   - Next.js
   - PostgreSQL

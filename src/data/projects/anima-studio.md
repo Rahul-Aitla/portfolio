@@ -1,5 +1,6 @@
 ---
 title: "Animastudio - AI-Powered Text-to-Animation Engine"
+order: 9
 description: "A system that converts structured text into mathematical/educational animations using Manim, NLP-based parsing, and an automated Docker rendering pipeline."
 image: "/projects/anima.avif"
 technologies:

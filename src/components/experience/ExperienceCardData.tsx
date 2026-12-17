@@ -66,10 +66,10 @@ Tested and validated end-to-end workflows across multiple third-party integratio
     ],
   },
   {
-    id: "mackofy",
-    companyName: "Mackofy Technologies",
+    id: "macksofy",
+    companyName: "Macksofy Technologies",
     companyLogo: "/company.webp",
-    companyWebsite: "https://mackofy.com",
+    companyWebsite: "https://macksofy.com",
     isCurrentEmployer: false,
     positions: [
       {

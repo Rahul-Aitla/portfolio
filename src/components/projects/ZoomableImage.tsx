@@ -13,7 +13,10 @@ interface ZoomableImageProps {
   width?: number;
   height?: number;
   priority?: boolean;
+  sizes?: string;
 }
+
+const DEFAULT_SIZES = '(max-width: 768px) calc(100vw - 2rem), 700px';
 
 export function ZoomableImage({
   src,
@@ -22,6 +25,7 @@ export function ZoomableImage({
   width,
   height,
   priority = false,
+  sizes = DEFAULT_SIZES,
 }: ZoomableImageProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -87,6 +91,7 @@ export function ZoomableImage({
             alt={alt}
             fill
             priority={priority}
+            sizes={sizes}
             className="object-cover transition-transform duration-500 group-hover:scale-[1.015]"
           />
         ) : (
@@ -96,6 +101,7 @@ export function ZoomableImage({
             width={width}
             height={height}
             priority={priority}
+            sizes={sizes}
             className={cn("h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]", className)}
           />
         )}

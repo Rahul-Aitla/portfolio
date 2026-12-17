@@ -1,5 +1,6 @@
 ---
 title: "Sidcup Golf - Golf Club Website"
+order: 3
 description: "A professional golf club website built with GSAP ScrollTrigger and Swiper.js — featuring cinematic scroll-driven animations and a modern responsive design."
 image: "/projects/sidcup.avif"
 technologies:

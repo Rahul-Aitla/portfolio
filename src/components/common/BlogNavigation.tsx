@@ -2,11 +2,11 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
-import { BlogCardData } from '@/config/blog/BlogCardData';
+import { getBlogNavItems } from '@/lib/blogs';
 
-export function BlogNavigation({ slug }: { slug?: string }) {
-  // Use the statically declared BlogCardData list
-  const allBlogs = [...BlogCardData].sort((a, b) => b.date.localeCompare(a.date));
+export async function BlogNavigation({ slug }: { slug?: string }) {
+  // Newest-first ordering from the markdown-driven data layer
+  const allBlogs = await getBlogNavItems();
 
   const currentIndex = allBlogs.findIndex((b) => b.slug === slug);
   const previous = currentIndex > 0 ? allBlogs[currentIndex - 1] : null;

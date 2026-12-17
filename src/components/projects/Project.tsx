@@ -6,24 +6,9 @@ import { Button } from '@/components/ui/button';
 import RepeatSeparator from '@/components/ui/repeat-separator';
 import { MoveRight } from 'lucide-react';
 
-interface ProjectItem {
-  id: string;
-  title: string;
-  description: string;
-  img: {
-    src: string;
-    alt: string;
-  };
-  links: {
-    website: string;
-    github: string;
-    details: string;
-  };
-  technologies: Array<{ name: string }>;
-  isWorking: boolean;
-  isBuilding: boolean;
-  details: boolean;
-}
+import type { ProjectCardItem } from '@/lib/projects';
+
+type ProjectItem = ProjectCardItem;
 
 const Project = ({ projects = [] }: { projects?: ProjectItem[] }) => {
   return (

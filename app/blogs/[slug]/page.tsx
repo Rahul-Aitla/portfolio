@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getMarkdownContent, getMarkdownSlugs } from '@/lib/markdown';
+import { getBlogNavItems } from '@/lib/blogs';
 import Link from 'next/link';
 import { ArrowLeft, CalendarRange } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -11,10 +12,25 @@ import { BlogNavigation } from '@/components/common/BlogNavigation';
 import { notFound } from 'next/navigation';
 import 'highlight.js/styles/github-dark.css';
 import { formatDate } from '@/lib/utils';
-import { BlogCardData } from '@/config/blog/BlogCardData';
 import { ProjectHeaderActions } from '@/components/projects/ProjectHeaderActions';
 import RepeatSeparator from '@/components/ui/repeat-separator';
 import { ZoomableImage } from '@/components/projects/ZoomableImage';
+import { JsonLd } from '@/components/seo/JsonLd';
+import {
+  graph,
+  personStub,
+  webpageNode,
+  breadcrumbNode,
+  blogPostingNode,
+  faqNode,
+  extractFaqs,
+  extractCitations,
+  cleanText,
+} from '@/lib/seo/schema';
+import { abs, SITE_URL } from '@/lib/seo/url';
+import { gitDate, gitDateFirst } from '@/lib/seo/gitdate';
+import { site } from '@/config/site';
+import { seoTitle } from '@/lib/seo/meta';
 
 // 1. Generate metadata for search engine optimization dynamically
 export async function generateMetadata({
@@ -31,16 +47,25 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${post.meta.title} | Blog`,
+    title: seoTitle(post.meta.title ?? slug),
     description: post.meta.description,
     alternates: {
       canonical: `/blogs/${slug}`,
+      languages: { en: `/blogs/${slug}`, 'x-default': `/blogs/${slug}` },
     },
     openGraph: {
+      type: 'article',
       title: post.meta.title,
       description: post.meta.description,
-      images: post.meta.image ? [post.meta.image] : [],
       url: `/blogs/${slug}`,
+      ...(post.meta.date ? { publishedTime: post.meta.date, modifiedTime: post.meta.date } : {}),
+      ...(post.meta.tags?.length ? { tags: post.meta.tags } : {}),
+      authors: [site.profiles.github],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.meta.title,
+      description: post.meta.description,
     },
   };
 }
@@ -88,14 +113,54 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   }
   cleanContent = lines.join('\n').trim();
 
-  // Map blogs to extract their slugs, sorted just like in BlogNavigation (date descending)
-  const allBlogs = [...BlogCardData].sort((a, b) => b.date.localeCompare(a.date));
+  // Navigation order: newest first
+  const allBlogs = await getBlogNavItems();
   const currentIndex = allBlogs.findIndex((b) => b.slug === slug);
   const previousBlog = currentIndex > 0 ? allBlogs[currentIndex - 1] : null;
   const nextBlog = currentIndex < allBlogs.length - 1 ? allBlogs[currentIndex + 1] : null;
 
+  const pageUrl = abs(`/blogs/${slug}`);
+  const file = `src/data/blog/${slug}.md`;
+  const datePublished = meta.date || gitDateFirst(file);
+  const dateModified = gitDate(file) || datePublished;
+  const wordCount = cleanText(content).split(/\s+/).filter(Boolean).length;
+  const faqs = extractFaqs(content);
+
   return (
     <div className="w-full border-none">
+      <JsonLd
+        graph={graph(
+          personStub(),
+          webpageNode({
+            url: pageUrl,
+            name: meta.title || slug,
+            description: meta.description,
+          }),
+          breadcrumbNode(pageUrl, [
+            { name: 'Home', url: abs('/') },
+            { name: 'Blogs', url: abs('/blogs') },
+            { name: meta.title || slug },
+          ]),
+          {
+            '@type': 'CollectionPage',
+            '@id': `${SITE_URL}/blogs#webpage`,
+            url: abs('/blogs'),
+            name: 'Blog',
+          },
+          blogPostingNode({
+            url: pageUrl,
+            headline: meta.title || slug,
+            description: meta.description || '',
+            datePublished,
+            dateModified,
+            ...(meta.image ? { image: abs(meta.image) } : {}),
+            keywords: meta.tags,
+            wordCount,
+            citations: extractCitations(content),
+          }),
+          ...(faqs.length ? [faqNode(pageUrl, faqs)] : []),
+        )}
+      />
       <RepeatSeparator cn="h-8 opacity-50" />
       <div data-doc-cols-ready="">
         {/* 1. Document Header Container */}

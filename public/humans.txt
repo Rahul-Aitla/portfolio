@@ -1,0 +1,11 @@
+/* TEAM */
+Name: Rahul Aitla
+Role: Full Stack & AI Engineer
+Site: https://rahulaitla.vercel.app
+Location: Mumbai, India
+Contact: aitlarahul@gmail.com
+
+/* SITE */
+Framework: Next.js
+Stack: React, TypeScript, Tailwind CSS
+Standards: llms.txt at /llms.txt, full content at /llms-full.txt

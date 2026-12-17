@@ -5,6 +5,7 @@ image: '/blogimage/voice-to-text.avif'
 tags: ['Deepgram', 'Gemini', 'Voice AI', 'Prompt Engineering', 'pgvector', 'FastAPI', 'Next.js']
 date: '2026-07-12'
 isPublished: true
+
 ---
 
 # Building a Voice-to-Structured-Prompt Pipeline with Deepgram, Gemini, and pgvector
@@ -12,6 +13,9 @@ isPublished: true
 **TOTEM** converts raw voice input into structured, optimized AI prompts. Speak naturally, and TOTEM handles the rest: speech-to-text, intent extraction, semantic memory retrieval, and prompt compression — delivering a token-efficient prompt ready for any LLM.
 
 This post covers the architecture, the reasoning behind each component, and the engineering decisions that shaped the system.
+
+
+> **TL;DR:** **TOTEM** turns natural speech into production-ready LLM prompts in 2-4 seconds through a four-stage pipeline — Deepgram transcription, Gemini intent extraction, pgvector memory retrieval, and Gemini prompt compression — achieving 3-5x token compression while preserving intent. Beta at [totem-beta.vercel.app](https://totem-beta.vercel.app); source on [GitHub](https://github.com/Rahul-Aitla/totem).
 
 ---
 
@@ -224,3 +228,33 @@ Any stage can fail (network issues, API errors, malformed responses). Each stage
 ## Try It
 
 TOTEM is in beta at [totem-beta.vercel.app](https://totem-beta.vercel.app). Source code at [github.com/Rahul-Aitla/totem](https://github.com/Rahul-Aitla/totem). Speak naturally and see how it structures your intent into a production-ready prompt.
+
+---
+
+## Frequently asked questions
+
+## Why can't you send a raw voice transcript directly to an LLM?
+
+Raw transcripts are surprisingly messy — full of filler words, digressions and false starts, with no structure. LLMs produce dramatically better output from structured input, so a transcript like a spoken marketing-email request needs intent extraction before it becomes a useful prompt. The gap between casual speech and a production-ready prompt is exactly what the pipeline bridges.
+
+## How much does voice-to-prompt compression actually save?
+
+Across the pipeline, intent extraction alone cuts roughly 60% of tokens, and the final compression stage cuts about 70% of what remains — a 3-5x overall compression with total latency of 2-4 seconds. Semantic memory retrieval adds context rather than removing it, and with that context the compressed prompt is about 2x more relevant on average.
+
+## Why use compression instead of simple truncation?
+
+Truncation loses intent. Cutting a transcript at a fixed length arbitrarily drops constraints, entities or the actual goal — often whatever was said last. LLM-based compression (Gemini in this pipeline) preserves meaning while reducing tokens, because the model rewrites rather than deletes. The result stays faithful to everything the speaker asked for.
+
+## What happens when one stage of the pipeline fails?
+
+Fallback chains keep the system working at degraded quality rather than breaking. If memory retrieval fails, the pipeline compresses without context; if compression fails, the structured intent itself is a usable prompt. A working system with degraded quality is always better than a broken perfect system — especially in voice, where users cannot see what went wrong.
+
+
+---
+
+## Sources
+
+- [Deepgram pre-recorded audio transcription docs](https://developers.deepgram.com/docs/pre-recorded-audio)
+- [Gemini API documentation](https://ai.google.dev/gemini-api/docs)
+- [pgvector — vector similarity search for Postgres](https://github.com/pgvector/pgvector)
+- [FastAPI documentation](https://fastapi.tiangolo.com/)

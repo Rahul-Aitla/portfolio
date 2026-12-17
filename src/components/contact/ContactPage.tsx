@@ -21,27 +21,11 @@ import Chat from '@/components/icons/social/Chat';
 import { Textarea } from '@/components/ui/textarea';
 import Container from '@/components/layouts/Container';
 import { Separator } from '@/components/ui/separator';
-import { databases, ID } from '@/lib/appwrite';
+import { contactFormSchema } from '@/lib/contact-schema';
 import SectionHeading from '../common/SectionHeading';
 
 import Link from 'next/link';
 import RepeatSeparator from '../ui/repeat-separator';
-
-// Zod validation schema
-const contactFormSchema = z.object({
-  name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
-  email: z.string().email({ message: 'Please enter a valid email address.' }),
-  phone: z
-    .string()
-    .min(10, { message: 'Phone number must be at least 10 characters.' })
-    .regex(/^[+]?[1-9][\d]{0,15}$/, {
-      message: 'Please enter a valid phone number.',
-    }),
-  message: z
-    .string()
-    .min(10, { message: 'Message must be at least 10 characters.' })
-    .max(1000, { message: 'Message must not exceed 1000 characters.' }),
-});
 
 export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -53,6 +37,7 @@ export default function Contact() {
       email: '',
       phone: '',
       message: '',
+      website: '',
     },
   });
 
@@ -60,17 +45,13 @@ export default function Contact() {
     setIsSubmitting(true);
 
     try {
-      await databases.createDocument(
-        process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID!,
-        process.env.NEXT_PUBLIC_APPWRITE_TABLE_ID!,
-        ID.unique(),
-        {
-          name: data.name,
-          email: data.email,
-          phone: data.phone,
-          message: data.message,
-        }
-      );
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       toast.success('Message sent successfully!');
       form.reset();
@@ -139,6 +120,10 @@ export default function Contact() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              {/* Honeypot: invisible to users, bots fill it and get rejected server-side */}
+              <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+                <input type="text" tabIndex={-1} autoComplete="off" {...form.register('website')} />
+              </div>
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <FormField
                   control={form.control}

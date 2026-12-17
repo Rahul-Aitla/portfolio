@@ -2,7 +2,10 @@
  * Appwrite Spotify Collection Setup Script (ESM Version)
  * 
  * This script automates the creation of the 'spotify' collection and its
- * required attributes with public read/write permissions.
+ * required attributes.
+ *
+ * Permissions are server-key-only: browsers no longer read or write this
+ * collection directly. All access goes through the /api/spotify server route.
  * 
  * Run using Node's native env loader:
  *   node --env-file=.env scripts/setup-appwrite.js
@@ -42,13 +45,9 @@ async function setup() {
         databaseId,
         collectionId,
         'Spotify Last Played Caching',
-        [
-          sdk.Permission.read(sdk.Role.any()),
-          sdk.Permission.create(sdk.Role.any()),
-          sdk.Permission.update(sdk.Role.any()),
-        ]
+        []
       );
-      console.log('Collection created successfully.');
+      console.log('Collection created successfully (server-key-only access).');
     } catch (colErr) {
       if (colErr.code === 409 || colErr.message?.includes('already exists')) {
         console.log(`Collection "${collectionId}" already exists. Verifying/updating permissions...`);
@@ -57,12 +56,9 @@ async function setup() {
             databaseId,
             collectionId,
             'Spotify Last Played Caching',
-            [
-              sdk.Permission.read(sdk.Role.any()),
-              sdk.Permission.create(sdk.Role.any()),
-              sdk.Permission.update(sdk.Role.any()),
-            ]
+            []
           );
+          console.log('Permissions updated: public client access removed (server-key-only).');
         } catch (permErr) {
           console.warn('Could not update permissions (may already be set correctly):', permErr.message || permErr);
         }

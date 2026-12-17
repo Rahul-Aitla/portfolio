@@ -7,7 +7,6 @@ import Container from '../layouts/Container';
 import { motion } from 'motion/react';
 import { CommandMany } from './CommandMany';
 import { Menu, Search } from 'lucide-react';
-import { Pixelify_Sans } from 'next/font/google';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,17 +15,22 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 
-const pixelify = Pixelify_Sans({
-  subsets: ['latin'],
-  display: 'swap',
-});
-
 const navList = [
   { name: 'Blogs', href: '/blogs' },
   { name: 'Projects', href: '/projects' },
 ];
 
-const Navbar = () => {
+interface NavItem {
+  slug: string;
+  title: string;
+}
+
+interface NavbarProps {
+  projects?: NavItem[];
+  blogs?: NavItem[];
+}
+
+const Navbar = ({ projects = [], blogs = [] }: NavbarProps) => {
   const [commandOpen, setCommandOpen] = useState(false);
 
   return (
@@ -39,7 +43,7 @@ const Navbar = () => {
             >
               <div>
                 <Link href="/">
-                  <h2 className={`${pixelify.className} text-2xl uppercase`}>RAHUL</h2>
+                  <h2 className={`font-[family-name:var(--font-pixelify)] text-2xl uppercase`}>RAHUL</h2>
                 </Link>
               </div>
               <div className="flex items-center gap-4">
@@ -55,7 +59,7 @@ const Navbar = () => {
                       </Link>
                     );
                   })}
-                  <CommandMany />
+                  <CommandMany projects={projects} blogs={blogs} />
                 </div>
                 <span className="bg-border hidden h-4 w-px md:block"></span>
                 <ThemeToggel />
@@ -108,7 +112,7 @@ const Navbar = () => {
         </Button>
       </div>
 
-      <CommandMany open={commandOpen} onOpenChange={setCommandOpen} hideButton />
+      <CommandMany open={commandOpen} onOpenChange={setCommandOpen} hideButton projects={projects} blogs={blogs} />
     </>
   );
 };

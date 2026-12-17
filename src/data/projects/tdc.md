@@ -1,5 +1,6 @@
 ---
 title: "TDC - AI-Powered Matchmaking Operations Hub"
+order: 2
 description: "A CRM-style internal tool for matrimonial matchmaking teams combining deterministic compatibility logic with advanced AI reasoning. Built with Next.js and TypeScript."
 image: "/projects/tdc.avif"
 technologies:

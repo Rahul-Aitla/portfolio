@@ -1,5 +1,6 @@
 ---
 title: "Sundown-Studio - Professional Landing Page"
+order: 4
 description: "A visually rich brand landing page built with Swiper.js, GSAP, and Locomotive JS — featuring smooth parallax scrolling and immersive full-screen slider transitions."
 image: "/projects/sundown.avif"
 technologies:

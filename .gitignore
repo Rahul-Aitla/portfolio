@@ -32,3 +32,6 @@ next-env.d.ts
 *.sln
 *.sw?
 
+
+# internal working docs — never push
+SEO-AEO-GEO-PLAN.md

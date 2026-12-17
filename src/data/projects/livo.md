@@ -1,5 +1,6 @@
 ---
 title: "Livo - AI Pronunciation Analyzer"
+order: 13
 description: "Upload an English speech recording and receive AI-powered pronunciation feedback, confidence analysis, and actionable improvement suggestions using Deepgram and Groq."
 image: "/projects/livo.avif"
 technologies:

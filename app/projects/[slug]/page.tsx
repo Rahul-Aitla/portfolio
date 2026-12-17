@@ -12,13 +12,23 @@ import rehypeHighlight from 'rehype-highlight';
 import { ProjectComponents } from '@/components/projects/ProjectComponents';
 import { ZoomableImage } from '@/components/projects/ZoomableImage';
 import { ProjectNavigation } from '@/components/common/ProjectNavigation';
+import { getProjectNavItems } from '@/lib/projects';
 import { notFound } from 'next/navigation';
 import Website from '@/components/icons/social/Website';
 import Github from '@/components/icons/social/Github';
 import 'highlight.js/styles/github-dark.css';
-import { ProjectCardData } from '@/config/projects/ProjectCardData';
 import { ProjectHeaderActions } from '@/components/projects/ProjectHeaderActions';
 import RepeatSeparator from '@/components/ui/repeat-separator';
+import { JsonLd } from '@/components/seo/JsonLd';
+import {
+  graph,
+  personStub,
+  webpageNode,
+  breadcrumbNode,
+  softwareProjectNode,
+} from '@/lib/seo/schema';
+import { abs } from '@/lib/seo/url';
+import { seoTitle } from '@/lib/seo/meta';
 
 interface ProjectMeta {
   title?: string;
@@ -51,16 +61,21 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${project.meta.title} | Projects`,
+    title: seoTitle(project.meta.title ?? slug),
     description: project.meta.description,
     alternates: {
       canonical: `/projects/${slug}`,
+      languages: { en: `/projects/${slug}`, 'x-default': `/projects/${slug}` },
     },
     openGraph: {
       title: project.meta.title,
       description: project.meta.description,
-      images: project.meta.image ? [project.meta.image] : [],
       url: `/projects/${slug}`,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: project.meta.title,
+      description: project.meta.description,
     },
   };
 }
@@ -85,18 +100,40 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const { meta, content } = project;
   const projectMeta = meta as ProjectMeta;
 
-  // Map projects to extract their slugs from details link, sorted by id descending to match UI list order
-  const allProjects = [...ProjectCardData]
-    .sort((a, b) => b.id - a.id)
-    .map((p) => ({
-      slug: p.projectDetailsPageSlug?.split('/').pop() || p.links.details.split('/').pop() || '',
-    }));
+  // Navigation order: newest first, matching the project list ordering
+  const allProjects = await getProjectNavItems();
   const currentIndex = allProjects.findIndex((p) => p.slug === slug);
   const previousProject = currentIndex > 0 ? allProjects[currentIndex - 1] : null;
   const nextProject = currentIndex < allProjects.length - 1 ? allProjects[currentIndex + 1] : null;
 
+  const pageUrl = abs(`/projects/${slug}`);
+
   return (
     <div className="w-full border-none">
+      <JsonLd
+        graph={graph(
+          personStub(),
+          webpageNode({
+            url: pageUrl,
+            name: projectMeta.title || slug,
+            description: projectMeta.description,
+          }),
+          breadcrumbNode(pageUrl, [
+            { name: 'Home', url: abs('/') },
+            { name: 'Projects', url: abs('/projects') },
+            { name: projectMeta.title || slug },
+          ]),
+          softwareProjectNode({
+            url: pageUrl,
+            name: projectMeta.title || slug,
+            description: projectMeta.description || '',
+            ...(projectMeta.image ? { image: abs(projectMeta.image) } : {}),
+            technologies: projectMeta.technologies,
+            github: projectMeta.github,
+            live: projectMeta.live,
+          }),
+        )}
+      />
       {/* <div className="border-border mx-auto h-12 border-x md:max-w-3xl" /> */}
       <RepeatSeparator cn="h-8 opacity-50" />
       <div data-doc-cols-ready="">

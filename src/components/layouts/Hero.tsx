@@ -9,7 +9,7 @@ import RepeatSeparator from '../ui/repeat-separator';
 import VisitorCounter from '../landing/VisitorCounter';
 import Image from 'next/image';
 
-const Hero = ({ stars = 0 }: { stars?: number }) => {
+const Hero = ({ stars = null }: { stars?: number | null }) => {
   return (
     <Container className={`flex flex-col items-start justify-center`}>
       <div className="flex h-full w-full">
@@ -41,13 +41,13 @@ const Hero = ({ stars = 0 }: { stars?: number }) => {
                       <span>
                         <GitHubLogo />
                       </span>
-                      {stars}
+                      {stars ?? ''}
                     </div>
                   </a>
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>{stars} Stars on GitHub</p>
+                <p>{stars != null ? `${stars} Stars on GitHub` : 'GitHub repository'}</p>
               </TooltipContent>
             </Tooltip>
             <VisitorCounter />

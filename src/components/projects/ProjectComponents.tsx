@@ -33,7 +33,7 @@ import Gemini from '@/components/icons/tech/Gemini';
 import { Badge } from '@/components/ui/badge';
 
 // Technology mapping
-const TechnologyComponents: Record<string, () => React.ReactNode> = {
+const TechnologyComponents: Record<string, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
   'Next.js': NextJS,
   nextjs: NextJS,
   React: ReactIcon,
@@ -326,7 +326,7 @@ export const ProjectComponents = {
       if (Array.isArray(node)) {
         return node.map(getRawText).join('');
       }
-      if (React.isValidElement(node)) {
+      if (React.isValidElement<{ children?: ReactNode }>(node)) {
         return getRawText(node.props.children);
       }
       return '';

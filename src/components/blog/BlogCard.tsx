@@ -2,7 +2,6 @@ import Container from '@/components/layouts/Container';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion as Motion } from 'motion/react';
-import { BlogCardData } from '@/config/blog/BlogCardData';
 import { ArrowRight, CalendarSearch } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/utils';
@@ -15,7 +14,9 @@ const isNew = (dateStr: string) => {
   return diffDays <= 30; // Mark as new if published within 30 days
 };
 
-const BlogCard = ({ data = BlogCardData }) => {
+import type { BlogListItem } from '@/lib/blogs';
+
+const BlogCard = ({ data = [] }: { data?: BlogListItem[] }) => {
   return (
     <Container className="mt-">
       <div className="relative py-4">
@@ -39,6 +40,7 @@ const BlogCard = ({ data = BlogCardData }) => {
                         alt={items.title}
                         width={1200}
                         height={630}
+                        sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 768px) calc(50vw - 2rem), 350px"
                         className="object-fit aspect-1200/630 rounded-[var(--image-radius)]"
                         style={{ color: 'transparent' }}
                         src={items.image}

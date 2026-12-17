@@ -3,15 +3,24 @@ import React from 'react';
 import Container from '@/components/layouts/Container';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ProjectCardData } from '@/config/projects/ProjectCardData';
 import { cn } from '@/lib/utils';
+import type { ProjectCardItem, ProjectStatus } from '@/lib/projects';
 import { Github } from '@/lib/techIcons';
 
+const STATUS_DISPLAY: Record<
+  NonNullable<ProjectStatus>,
+  { label: string; dotClass: string }
+> = {
+  completed: { label: 'Live', dotClass: 'bg-green-500' },
+  beta: { label: 'Beta', dotClass: 'bg-sky-500' },
+  'in-development': { label: 'Building', dotClass: 'bg-amber-500' },
+};
+
 const ProjectCard = ({
-  completed = ProjectCardData,
+  completed = [],
   limit,
 }: {
-  completed?: any[];
+  completed?: ProjectCardItem[];
   limit?: number;
 }) => {
   const displayedProjects = useMemo(() => {
@@ -50,16 +59,19 @@ const ProjectCard = ({
                     <div className="relative flex flex-1 flex-col gap-1">
                       {/* Card Body wrapping screenshot and info (links to detailed slug) */}
                       <Link
-                        href={items.projectDetailsPageSlug ?? items.links.details}
+                        href={items.links.details}
                         className="flex flex-1 flex-col gap-1 text-left hover:no-underline"
                       >
-                        <Image
-                          alt={items.img.alt}
-                          src={items.img.src}
-                          width={1200}
-                          height={630}
-                          className="h-52 w-full rounded-lg object-cover object-top"
-                        />
+                        {items.img.src && (
+                          <Image
+                            alt={items.img.alt}
+                            src={items.img.src}
+                            width={1200}
+                            height={630}
+                            sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 768px) calc(50vw - 2rem), 350px"
+                            className="h-52 w-full rounded-lg object-cover object-top"
+                          />
+                        )}
 
                         {/* Header with Title and Pulsing Status */}
                         <div className="mt-2.5 pt-0.5 flex items-center justify-between px-1">
@@ -68,17 +80,17 @@ const ProjectCard = ({
                           </h2>
 
                           {/* Status Badge */}
-                          <div className="flex shrink-0 items-center gap-1.5 select-none">
-                            <span
-                              className={cn(
-                                'inline-flex size-2 rounded-full',
-                                items.isWorking ? 'bg-green-500' : 'bg-amber-500'
-                              )}
-                            />
-                            <span className="text-muted-foreground text-xs font-medium">
-                              {items.isWorking ? 'Live' : 'Building'}
-                            </span>
-                          </div>
+                          {(() => {
+                            const display = STATUS_DISPLAY[items.status ?? 'in-development'];
+                            return (
+                              <div className="flex shrink-0 items-center gap-1.5 select-none">
+                                <span className={cn('inline-flex size-2 rounded-full', display.dotClass)} />
+                                <span className="text-muted-foreground text-xs font-medium">
+                                  {display.label}
+                                </span>
+                              </div>
+                            );
+                          })()}
                         </div>
 
                         {/* Subheading */}

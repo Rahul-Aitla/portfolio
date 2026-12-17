@@ -5,6 +5,7 @@ image: '/blogimage/browser-streaming.avif'
 tags: ['WebRTC', 'Playwright', 'Docker', 'Browser Automation', 'Real-Time', 'CDP']
 date: '2026-07-13'
 isPublished: true
+
 ---
 
 # Real-Time Browser Streaming with WebRTC, Playwright, and Docker
@@ -12,6 +13,9 @@ isPublished: true
 Streaming a live browser to a remote user with sub-second latency is a fascinating engineering challenge. I built **BLD** — a remote browser control platform — that does exactly this. This post breaks down the architecture and the key technical decisions that made it work.
 
 The stack: WebRTC for media streaming, Playwright for browser automation, Docker for container isolation, and Chrome DevTools Protocol (CDP) for deep browser control.
+
+
+> **TL;DR:** **BLD** streams containerized headless Chromium to remote users with sub-second latency: WebRTC video tracks carry the picture, WebRTC data channels carry mouse and keyboard input back, Playwright drives the browser, the Chrome DevTools Protocol exposes the raw stream, and a pre-warmed Docker container pool cuts perceived startup from 3-5 seconds to under 500ms. Open source on [GitHub](https://github.com/Rahul-Aitla/bld).
 
 ---
 
@@ -215,3 +219,33 @@ Chromium's audio and video tracks arrive on separate WebRTC tracks. I used `RTCP
 ## Try It Out
 
 The project is open source at [github.com/Rahul-Aitla/bld](https://github.com/Rahul-Aitla/bld). It's a solid starting point for anyone building remote browser solutions — whether for testing, demos, or secure browsing.
+
+---
+
+## Frequently asked questions
+
+## Why use WebRTC instead of WebSockets or HLS for streaming a browser?
+
+Latency. WebRTC is the right tool for sub-second interactive streaming — nothing else comes close. HLS typically adds 10-30 seconds of latency because it segments video into chunks, and WebSockets carry no native video pipeline. WebRTC was designed for real-time peer-to-peer media, which is exactly what remote browser control needs: video frames out, user input events back, both in milliseconds.
+
+## How do you reduce Chromium startup time inside Docker?
+
+Launching Chromium with Playwright inside a fresh Docker container takes 3-5 seconds, which feels broken to a user waiting for a session. The fix is to pre-warm a pool of idle containers and assign them on demand — the perceived startup drops to under 500ms because the browser is already running when the user arrives.
+
+## Do all WebRTC connections need a TURN server?
+
+No — about 15% of connections require TURN relay. NAT traversal is notoriously tricky: most clients connect peer-to-peer after STUN discovery, but symmetric NATs and restrictive firewalls block direct connections. Running a coturn server as a fallback keeps those users connected at the cost of relay bandwidth.
+
+## How do you handle clients with different network speeds?
+
+Adaptive bitrate. Higher image quality means less compression but more bandwidth, so a fixed bitrate either wastes bandwidth or degrades quality depending on the client. The system adjusts JPEG quality (50-90) dynamically based on network conditions reported through the WebRTC statistics API.
+
+
+---
+
+## Sources
+
+- [WebRTC 1.0 specification (W3C)](https://www.w3.org/TR/webrtc/)
+- [Playwright documentation](https://playwright.dev/docs/intro)
+- [Chrome DevTools Protocol reference](https://chromedevtools.github.io/devtools-protocol/)
+- [coturn — open-source TURN/STUN server](https://github.com/coturn/coturn)

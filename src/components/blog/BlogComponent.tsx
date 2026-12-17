@@ -117,7 +117,7 @@ export const BlogComponents = {
       if (Array.isArray(node)) {
         return node.map(getRawText).join('');
       }
-      if (React.isValidElement(node)) {
+      if (React.isValidElement<{ children?: ReactNode }>(node)) {
         return getRawText(node.props.children);
       }
       return '';
