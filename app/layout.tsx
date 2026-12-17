@@ -65,6 +65,9 @@ export const metadata: Metadata = {
     description: site.description,
     creator: site.xHandle,
   },
+  verification: {
+    other: { 'msvalidate.01': 'FF37BE42C6963E06D76E11CB638E6623' },
+  },
 
   manifest: '/site.webmanifest',
   alternates: {
