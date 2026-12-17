@@ -35,3 +35,6 @@ next-env.d.ts
 
 # internal working docs — never push
 SEO-AEO-GEO-PLAN.md
+
+.vercel
+.env*
